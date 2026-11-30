@@ -204,9 +204,15 @@ app.post('/api/sessions', requireAuth, (req, res) => {
   };
   addSession(req.user.id, session);
   const fresh = findUserById(req.user.id);
+  // "Aujourd'hui" reste le jour courant (ou la date du client), jamais la date antidatée de la séance.
+  const today = isValidDateKey(req.query.today)
+    ? req.query.today
+    : isValidDateKey(req.body?.today)
+      ? req.body.today
+      : toDateKey(new Date());
   res.status(201).json({
     session,
-    stats: computeStats(fresh.sessions, date, fresh.profile || {})
+    stats: computeStats(fresh.sessions, today, fresh.profile || {})
   });
 });
 
