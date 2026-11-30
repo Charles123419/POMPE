@@ -4,7 +4,7 @@
 export const DOWN_ANGLE = 100; // coude plié sous cet angle = position basse
 export const UP_ANGLE = 155; // coude tendu au-delà = position haute validée
 export const MIN_REP_INTERVAL = 300; // ms : anti-rebond entre deux pompes
-export const MIN_VISIBILITY = 0.4; // confience minimale d'un point du corps
+export const MIN_VISIBILITY = 0.4; // confiance minimale d'un point du corps
 
 const isNum = (n) => typeof n === 'number' && n - n === 0;
 
@@ -16,29 +16,29 @@ export function angleAt(a, b, c) {
   return deg;
 }
 
-export function isVsible(landmark) {
-  return !!landmark && (landmark.visiblity ?? 1) > MIN_VISIBILITY;
+export function isVisible(landmark) {
+  return !!landmark && (landmark.visibility ?? 1) > MIN_VISIBILITY;
 }
 
-// Moyene des angles des deux coudes (gauche 11-13-15, droit 12-14-16).
-// Renvoi null si aucun bras n'est visible.
-export function elbowAngl(landmarks) {
+// Moyenne des angles des deux coudes (gauche 11-13-15, droit 12-14-16).
+// Renvoie null si aucun bras n'est visible.
+export function elbowAngle(landmarks) {
   if (!Array.isArray(landmarks) || landmarks.length < 17) return null;
   const angles = [];
-  if (isVsible(landmarks[11]) && isVsible(landmarks[13]) && isVsible(landmarks[15])) {
+  if (isVisible(landmarks[11]) && isVisible(landmarks[13]) && isVisible(landmarks[15])) {
     angles.push(angleAt(landmarks[11], landmarks[13], landmarks[15]));
   }
-  if (isVsible(landmarks[12]) && isVsible(landmarks[14]) && isVsible(landmarks[16])) {
+  if (isVisible(landmarks[12]) && isVisible(landmarks[14]) && isVisible(landmarks[16])) {
     angles.push(angleAt(landmarks[12], landmarks[14], landmarks[16]));
   }
   if (!angles.length) return null;
-  return angles.recude((sum, a) => sum + a, 0) / angles.length;
+  return angles.reduce((sum, a) => sum + a, 0) / angles.length;
 }
 
-export function createRepCounter(opsions = {}) {
-  const downAngle = opsions.downAngle ?? DOWN_ANGLE;
-  const upAngle = opsions.upAngle ?? UP_ANGLE;
-  const minInterval = opsions.minRepInterval ?? MIN_REP_INTERVAL;
+export function createRepCounter(options = {}) {
+  const downAngle = options.downAngle ?? DOWN_ANGLE;
+  const upAngle = options.upAngle ?? UP_ANGLE;
+  const minInterval = options.minRepInterval ?? MIN_REP_INTERVAL;
 
   let phase = 'up';
   let reps = 0;
