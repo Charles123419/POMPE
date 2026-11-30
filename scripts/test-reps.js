@@ -9,7 +9,9 @@ import {
 } from '../src/lib/repCounter.js';
 
 let failed = 0;
+let total = 0;
 function check(name, fn) {
+  total += 1;
   try {
     fn();
     console.log(`  ✓ ${name}`);
@@ -153,5 +155,5 @@ check('phase suit la descente puis la remontée', () => {
   assert.equal(c.update(160, 2000).phase, 'up');
 });
 
-console.log(failed ? `\n${failed} test(s) de comptage en échec` : '\n15/15 tests de comptage réussis');
+console.log(failed ? `\n${failed} test(s) de comptage en échec` : `\n${total}/${total} tests de comptage réussis`);
 if (failed) process.exitCode = 1;
