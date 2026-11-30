@@ -1,0 +1,23 @@
+{
+  "name": "pompe",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "POMPE - suivi de pompes avec detection par camera",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "test": "node scripts/test.js"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^0.10.14",
+    "express": "^4.19.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.10"
+  }
+}
