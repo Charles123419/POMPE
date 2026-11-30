@@ -245,20 +245,19 @@ export default function Workout({ user, todayTotal, onSaved, onBack }) {
   };
 
   const addManual = (n) => {
-    const next = stateRef.current.reps + n;
-    stateRef.current.reps = next;
+    const next = stateRef.current.counter.add(n);
     setReps(next);
   };
 
   const finish = async () => {
-    const value = stateRef.current.reps;
+    const value = stateRef.current.counter.reps;
     if (value <= 0) {
       setSaved('Fais au moins une pompe avant d\'enregistrer.');
       return;
     }
     await onSaved(value);
-    stateRef.current.reps = 0;
-    stateRef.current.phase = 'up';
+    stateRef.current.counter.reset();
+    stateRef.current.lastPhase = 'up';
     setReps(0);
     setPhase('up');
     setSaved(`Séance de ${fmt(value)} pompes enregistrée 💪`);
@@ -365,8 +364,8 @@ export default function Workout({ user, todayTotal, onSaved, onBack }) {
             type="button"
             className="mini-chip"
             onClick={() => {
-              stateRef.current.reps = 0;
-              stateRef.current.phase = 'up';
+              stateRef.current.counter.reset();
+              stateRef.current.lastPhase = 'up';
               setReps(0);
               setPhase('up');
               setSaved('');
