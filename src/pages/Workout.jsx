@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fmt } from '../lib/format.js';
-
-const DOWN_ANGLE = 100;
-const UP_ANGLE = 155;
-const MIN_REP_INTERVAL = 300;
+import { createRepCounter, elbowAngle } from '../lib/repCounter.js';
 
 const SKELETON = [
   [11, 12],
@@ -19,14 +16,6 @@ const SKELETON = [
   [24, 26],
   [26, 28]
 ];
-
-function angleAt(a, b, c) {
-  const ab = Math.atan2(a.y - b.y, a.x - b.x);
-  const cb = Math.atan2(c.y - b.y, c.x - b.x);
-  let deg = Math.abs(ab - cb) * (180 / Math.PI);
-  if (deg > 180) deg = 360 - deg;
-  return deg;
-}
 
 function drawPose(canvas, landmarks) {
   const ctx = canvas.getContext('2d');
@@ -88,14 +77,16 @@ export default function Workout({ user, todayTotal, onSaved, onBack }) {
   const rafRef = useRef(0);
   const mountedRef = useRef(true);
   const voiceRef = useRef(true);
-  const stateRef = useRef({
-    phase: 'up',
-    reps: 0,
-    lastVideoTime: -1,
-    lastRepAt: 0,
-    lastAnglePush: 0,
-    lostSince: 0
-  });
+  const stateRef = useRef(null);
+  if (!stateRef.current) {
+    stateRef.current = {
+      counter: createRepCounter(),
+      lastPhase: 'up',
+      lastVideoTime: -1,
+      lastAnglePush: 0,
+      lostSince: 0
+    };
+  }
 
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
@@ -146,27 +137,19 @@ export default function Workout({ user, todayTotal, onSaved, onBack }) {
     state.lostSince = 0;
     setPoseSeen(true);
 
-    const seen = (i) => landmarks[i] && (landmarks[i].visibility ?? 1) > 0.45;
-    const angles = [];
-    if (seen(11) && seen(13) && seen(15)) angles.push(angleAt(landmarks[11], landmarks[13], landmarks[15]));
-    if (seen(12) && seen(14) && seen(16)) angles.push(angleAt(landmarks[12], landmarks[14], landmarks[16]));
+    const value = elbowAngle(landmarks);
 
-    if (angles.length) {
-      const value = angles.reduce((sum, a) => sum + a, 0) / angles.length;
+    if (value !== null) {
       const now = Date.now();
+      const result = state.counter.update(value, now);
 
-      if (value < DOWN_ANGLE && state.phase === 'up') {
-        state.phase = 'down';
-        if (mountedRef.current) setPhase('down');
-      } else if (value > UP_ANGLE && state.phase === 'down') {
-        state.phase = 'up';
-        if (mountedRef.current) setPhase('up');
-        if (now - state.lastRepAt > MIN_REP_INTERVAL) {
-          state.lastRepAt = now;
-          state.reps += 1;
-          if (mountedRef.current) setReps(state.reps);
-          if (voiceRef.current) speak(state.reps);
-        }
+      if (result.phase !== state.lastPhase) {
+        state.lastPhase = result.phase;
+        if (mountedRef.current) setPhase(result.phase);
+      }
+      if (result.counted) {
+        if (mountedRef.current) setReps(result.reps);
+        if (voiceRef.current) speak(result.reps);
       }
 
       if (now - state.lastAnglePush > 110 && mountedRef.current) {
